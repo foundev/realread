@@ -150,14 +150,15 @@ impl AudioPlayer {
 
     /// Check if playback has finished naturally.
     pub fn update_state(&mut self) {
-        if let Some(ref sink) = self.sink {
-            if sink.empty() && self.state() == PlaybackState::Playing {
-                self.state.store(
-                    encode_state(PlaybackState::Stopped),
-                    std::sync::atomic::Ordering::Release,
-                );
-                let _ = self.sink.take();
-            }
+        if let Some(ref sink) = self.sink
+            && sink.empty()
+            && self.state() == PlaybackState::Playing
+        {
+            self.state.store(
+                encode_state(PlaybackState::Stopped),
+                std::sync::atomic::Ordering::Release,
+            );
+            let _ = self.sink.take();
         }
     }
 }

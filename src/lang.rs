@@ -1,4 +1,4 @@
-/// Language detection module.
+//! Language detection module.
 
 /// A detected language result.
 #[derive(Debug, Clone)]

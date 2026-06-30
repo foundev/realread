@@ -89,12 +89,11 @@ pub fn catalog() -> &'static [Voice] {
 
 fn load_catalog() -> Result<Vec<Voice>> {
     // Try cached first
-    if let Ok(data) = std::fs::read_to_string(&*CATALOG_CACHE) {
-        if let Ok(voices) = serde_json::from_str::<Vec<Voice>>(&data) {
-            if !voices.is_empty() {
-                return Ok(mark_downloaded(voices));
-            }
-        }
+    if let Ok(data) = std::fs::read_to_string(&*CATALOG_CACHE)
+        && let Ok(voices) = serde_json::from_str::<Vec<Voice>>(&data)
+        && !voices.is_empty()
+    {
+        return Ok(mark_downloaded(voices));
     }
 
     // Fetch from HF API
@@ -160,12 +159,11 @@ fn mark_downloaded(mut voices: Vec<Voice>) -> Vec<Voice> {
         let cfg = models.join(format!("{}.onnx.json", v.name));
         v.downloaded = onnx.exists() && cfg.exists();
         // Also read sample rate from config if available
-        if v.downloaded {
-            if let Ok(raw) = std::fs::read_to_string(&cfg) {
-                if let Ok(j) = serde_json::from_str::<serde_json::Value>(&raw) {
-                    v.sample_rate = j["audio"]["sample_rate"].as_u64().unwrap_or(22050) as u32;
-                }
-            }
+        if v.downloaded
+            && let Ok(raw) = std::fs::read_to_string(&cfg)
+            && let Ok(j) = serde_json::from_str::<serde_json::Value>(&raw)
+        {
+            v.sample_rate = j["audio"]["sample_rate"].as_u64().unwrap_or(22050) as u32;
         }
     }
     voices

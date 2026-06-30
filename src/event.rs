@@ -76,7 +76,7 @@ pub fn handle_key_event(app: &mut App, key: KeyEvent) -> bool {
     }
 
     // Speak: F1 or Ctrl-Enter or Ctrl-Space
-    if key.code == KeyCode::F(1)
+    if (key.code == KeyCode::F(1)
         || key.code == KeyCode::Enter
             && key.modifiers.contains(KeyModifiers::CONTROL)
             && !key
@@ -86,12 +86,11 @@ pub fn handle_key_event(app: &mut App, key: KeyEvent) -> bool {
             && key.modifiers.contains(KeyModifiers::CONTROL)
             && !key
                 .modifiers
-                .intersects(KeyModifiers::ALT | KeyModifiers::SUPER)
+                .intersects(KeyModifiers::ALT | KeyModifiers::SUPER))
+        && !app.text.trim().is_empty()
     {
-        if !app.text.trim().is_empty() {
-            app.generate_speech();
-            return true;
-        }
+        app.generate_speech();
+        return true;
     }
 
     // Play/Pause: F2 or Ctrl-P

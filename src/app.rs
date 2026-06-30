@@ -280,7 +280,6 @@ impl App {
     }
 
     /// ── playlist ─────────────────────────────────────────────────────
-
     pub fn toggle_play_pause(&mut self) {
         match self.player.state() {
             PlaybackState::Playing => {
